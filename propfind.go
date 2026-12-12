@@ -186,7 +186,7 @@ func (h *Handler) servePropfind(w http.ResponseWriter, r *http.Request, name str
 		}
 		for _, e := range entries {
 			n := e.Name()
-			if n == "." || n == ".." {
+			if unsafeEntry(n) {
 				// A FAT or ISO directory carries these on disk. Emitting
 				// them would make a client that walks hrefs recurse for
 				// ever, and "." would appear twice with two names.

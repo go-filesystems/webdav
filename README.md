@@ -49,7 +49,11 @@ the absolute number, as the result.
 
 **3. A client every machine already has.** `GET` on a file returns its bytes,
 so a browser, `curl`, `wget` and every HTTP library are clients without
-mounting anything.
+mounting anything. A browser saves the file rather than rendering it: every
+file is sent with `Content-Disposition: attachment` (RFC 6266), and every
+response carries `X-Content-Type-Options: nosniff` and
+`Content-Security-Policy: default-src 'none'; sandbox`, so an `.html` or `.svg`
+inside an image cannot run script in the server's origin.
 
 The cost is equally honest: WebDAV is not a POSIX filesystem. No file
 descriptors, no byte-range locks, no partial writes, and a mounted WebDAV

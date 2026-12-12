@@ -294,6 +294,13 @@ func (h *Handler) methods() string {
 
 // ServeHTTP implements [net/http.Handler].
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	// Content of the image is attacker-controlled and shares this origin with
+	// the credentials the browser caches. On every response, errors and the
+	// directory listing included: no MIME sniffing, and no script, frame,
+	// form or subresource may run from anything this server sends (audit
+	// WD-1; Fetch Standard "X-Content-Type-Options", CSP sandbox).
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; sandbox")
 	if !h.authorise(w, r) {
 		return
 	}
