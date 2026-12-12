@@ -55,11 +55,11 @@ func (h *Handler) serveGet(w http.ResponseWriter, r *http.Request, name string) 
 	// allow-list of "safe inline types" would rest on a type the server
 	// derives from an attacker-chosen name and content. The nosniff and CSP
 	// headers set in ServeHTTP are the second layer.
-	disp := mime.FormatMediaType("attachment", map[string]string{"filename": info.name})
-	if disp == "" {
-		disp = "attachment"
-	}
-	w.Header().Set("Content-Disposition", disp)
+	// FormatMediaType cannot fail here: "attachment" is a valid disposition
+	// type and the parameter name is a token; any value is quoted, or
+	// percent-encoded (filename*=utf-8''...) when it is not printable ASCII.
+	w.Header().Set("Content-Disposition",
+		mime.FormatMediaType("attachment", map[string]string{"filename": info.name}))
 	// Advertising range support explicitly matters for a client deciding
 	// whether it may resume: net/http sets Accept-Ranges only once it has
 	// decided to honour a range, which is too late to be discovered by a
