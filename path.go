@@ -61,6 +61,15 @@ func join(dir, name string) string {
 	return dir + "/" + name
 }
 
+// unsafeEntry reports whether a directory entry name returned by a driver
+// must be ignored: empty, ".", "..", or containing "/" or NUL. A hostile image
+// can carry such names; joined into a path they would step to a parent or to a
+// different component during recursive COPY/DELETE, and produce confusing
+// hrefs (audit WD-2). The entry is skipped, as "." and ".." always were.
+func unsafeEntry(n string) bool {
+	return n == "" || n == "." || n == ".." || strings.ContainsAny(n, "/\x00")
+}
+
 // resource turns a request URL path into a filesystem path inside the export.
 //
 // The prefix the Handler is mounted under is stripped first, and a request

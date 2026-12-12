@@ -3,6 +3,7 @@ package webdav
 import (
 	"bytes"
 	"io"
+	"mime"
 	"net/http"
 	"strconv"
 	"strings"
@@ -47,6 +48,18 @@ func (h *Handler) serveGet(w http.ResponseWriter, r *http.Request, name string) 
 	defer closer()
 
 	w.Header().Set("ETag", info.etag)
+	// Every file is a download, never a page: Content-Disposition: attachment
+	// (RFC 6266) so a browser saves an .html or .svg from the image instead of
+	// rendering it in this origin. The choice is deliberate and uniform — a
+	// WebDAV server is a file store, DAV clients ignore the header, and an
+	// allow-list of "safe inline types" would rest on a type the server
+	// derives from an attacker-chosen name and content. The nosniff and CSP
+	// headers set in ServeHTTP are the second layer.
+	disp := mime.FormatMediaType("attachment", map[string]string{"filename": info.name})
+	if disp == "" {
+		disp = "attachment"
+	}
+	w.Header().Set("Content-Disposition", disp)
 	// Advertising range support explicitly matters for a client deciding
 	// whether it may resume: net/http sets Accept-Ranges only once it has
 	// decided to honour a range, which is too late to be discovered by a
@@ -143,7 +156,7 @@ func (h *Handler) serveIndex(w http.ResponseWriter, r *http.Request, name string
 	}
 	for _, e := range entries {
 		n := e.Name()
-		if n == "." || n == ".." {
+		if unsafeEntry(n) {
 			continue
 		}
 		child := join(name, n)

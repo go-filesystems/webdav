@@ -235,7 +235,7 @@ func (h *Handler) removeTree(info resourceInfo, failures *[]response) {
 	before := len(*failures)
 	for _, e := range entries {
 		n := e.Name()
-		if n == "." || n == ".." {
+		if unsafeEntry(n) {
 			continue
 		}
 		child, err := h.info(join(info.path, n))
@@ -479,7 +479,7 @@ func (h *Handler) copyTree(src resourceInfo, dst string, deep bool, failures *[]
 	}
 	for _, e := range entries {
 		n := e.Name()
-		if n == "." || n == ".." {
+		if unsafeEntry(n) {
 			continue
 		}
 		child, err := h.info(join(src.path, n))

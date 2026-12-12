@@ -186,3 +186,18 @@ func (stubFS) MkDir(string, fs.FileMode) error               { return fs.ErrPerm
 func (stubFS) DeleteFile(string) error                       { return fs.ErrPermission }
 func (stubFS) DeleteDir(string) error                        { return fs.ErrPermission }
 func (stubFS) Rename(string, string) error                   { return fs.ErrPermission }
+
+// A hostile image can return entry names that would step to a parent or to
+// another component once joined (audit WD-2).
+func TestUnsafeEntry(t *testing.T) {
+	for _, n := range []string{"", ".", "..", "a/b", "/", "a\x00b", "../x"} {
+		if !unsafeEntry(n) {
+			t.Errorf("unsafeEntry(%q) = false, want true", n)
+		}
+	}
+	for _, n := range []string{"a", "..a", "a.b", "héllo", "a b"} {
+		if unsafeEntry(n) {
+			t.Errorf("unsafeEntry(%q) = true, want false", n)
+		}
+	}
+}
