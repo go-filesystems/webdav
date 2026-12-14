@@ -8,9 +8,9 @@ module github.com/go-filesystems/webdav/fat32demo
 go 1.27.4
 
 require (
-	github.com/go-filesystems/fat32 v0.15.0
+	github.com/go-filesystems/fat32 v0.15.1
 	github.com/go-filesystems/interface v0.6.0
-	github.com/go-filesystems/webdav v0.9.0
+	github.com/go-filesystems/webdav v0.9.1
 )
 
 require (
